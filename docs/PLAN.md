@@ -116,7 +116,7 @@ seek/pause/velocidade funcionam sem tratamento especial.
 
 ## 4. Docker Compose proposto
 
-Uma imagem multi-stage (node build → python runtime com FFmpeg). Versões exatas
+Uma imagem multi-stage (node build → python runtime). FFmpeg entra no P1 e o serviço `worker` no P2, quando houver o que processar; o compose atual na raiz só tem `app`. Versões exatas
 serão fixadas no P0 (tags + digest) e dependências via `uv.lock` / `package-lock.json`.
 
 ```yaml
@@ -158,7 +158,7 @@ volumes:
 
 - **Rede:** rede default do compose; apenas `app:8080` publicado. `/data` e `/music` nunca expostos via HTTP fora da rota de stream, que só serve caminhos registrados no banco.
 - **Backup:** `docker compose exec app gs backup` → `sqlite3 .backup` para `/data/backups/`. O cache é regenerável e não entra no backup.
-- **Atualização:** `git pull && docker compose build && docker compose up -d`; migrações (Alembic) rodam no start do `app`, com backup automático antes.
+- **Atualização:** `git pull && docker compose build && docker compose up -d`; migrações (lista append-only em `backend/gs/db.py`, versão em `PRAGMA user_version`, cada uma atômica) rodam no start do `app`, com backup automático antes.
 
 ---
 
