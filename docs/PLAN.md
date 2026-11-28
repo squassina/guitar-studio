@@ -47,7 +47,7 @@ acompanhando o áudio, sem cadastro manual na situação normal.
 - Playlists e favoritos. Status por música: identificação / letra / acordes / sync.
 - Fila em background com prioridade, retentativa e reprocessamento individual.
 
-**Fora do escopo MVP.** Multiusuário, autenticação além de token simples, sync por
+**Fora do escopo MVP.** Multiusuário, autenticação além de senha única, sync por
 palavra, stems na UI, modo professor, compartilhamento, upload pelo navegador,
 histórico de prática.
 
@@ -60,7 +60,7 @@ histórico de prática.
 
 ## 2. Recomendações objetivas
 
-1. **Acesso às músicas locais:** bind mount read-only da pasta de músicas (`MUSIC_DIR`) no container; varredura por mtime+tamanho e hash para deduplicar. Browser não toca no sistema de arquivos. Limitação: a música precisa estar na máquina que roda o Docker (ou num share montado nela).
+1. **Acesso às músicas locais:** home do usuário montada read-only em `/host` (ou `MUSIC_ROOT`); pastas de música escolhidas na interface; varredura por mtime+tamanho e hash para deduplicar. Browser não toca no sistema de arquivos. Limitação: a música precisa estar na máquina que roda o Docker (ou num share montado nela).
 2. **Processamento de áudio:** FFmpeg (decodificação/normalização para WAV 16 kHz mono para análise; streaming do original para o player) + Python: `mutagen` (tags), Demucs (voz), WhisperX ou stable-ts (alinhamento), librosa (beats), biblioteca de ACR (escolhida em spike, seção 7.3). No navegador: `<audio>` com `playbackRate` e `preservesPitch` (pitch preservado é nativo nos navegadores atuais).
 3. **Letras:** **LRCLIB** (gratuito, sem chave, retorna letra sincronizada e simples, busca por título/artista/álbum/duração). Musixmatch é a alternativa licenciada, porém comercial (plano gratuito retorna letra truncada) — interface de provedor permite plugá-lo depois. Genius não entrega letra via API (apenas metadados).
 4. **Cifras:** **não há fonte pública utilizável.** Recomendação: detecção local (D1) + importação de ChordPro do usuário.
@@ -83,7 +83,7 @@ flowchart LR
     W[worker: mesma imagem<br/>pipeline de processamento]
     DB[(SQLite<br/>/data/db.sqlite)]
     C[/data/cache<br/>WAV, stems, resultados/]
-    M[/music read-only/]
+    M[/host read-only/]
     A --- DB
     W --- DB
     W --- C
@@ -116,7 +116,7 @@ seek/pause/velocidade funcionam sem tratamento especial.
 
 ## 4. Docker Compose proposto
 
-Uma imagem multi-stage (node build → python runtime com FFmpeg). Versões exatas
+Uma imagem multi-stage (node build → python runtime). FFmpeg entra no P1 e o serviço `worker` no P2, quando houver o que processar; o compose atual na raiz só tem `app`. Versões exatas
 serão fixadas no P0 (tags + digest) e dependências via `uv.lock` / `package-lock.json`.
 
 ```yaml
@@ -128,11 +128,10 @@ services:
     command: ["gs", "serve"]
     ports: ["${GS_PORT:-8080}:8080"]
     environment: &env
-      GS_TOKEN: ${GS_TOKEN:?defina GS_TOKEN no .env}
       GS_ACOUSTID_KEY: ${GS_ACOUSTID_KEY:-}
       GS_WORKERS: ${GS_WORKERS:-1}
     volumes: &vols
-      - ${MUSIC_DIR:?defina MUSIC_DIR no .env}:/music:ro
+      - ${MUSIC_ROOT:-${HOME}}:/host:ro   # pastas de música escolhidas na interface
       - gs-data:/data
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/healthz')"]
@@ -156,9 +155,9 @@ volumes:
   gs-data:
 ```
 
-- **Rede:** rede default do compose; apenas `app:8080` publicado. `/data` e `/music` nunca expostos via HTTP fora da rota de stream, que só serve caminhos registrados no banco.
+- **Rede:** rede default do compose; apenas `app:8080` publicado. `/data` e `/host` nunca expostos via HTTP fora da rota de stream, que só serve caminhos registrados no banco.
 - **Backup:** `docker compose exec app gs backup` → `sqlite3 .backup` para `/data/backups/`. O cache é regenerável e não entra no backup.
-- **Atualização:** `git pull && docker compose build && docker compose up -d`; migrações (Alembic) rodam no start do `app`, com backup automático antes.
+- **Atualização:** `git pull && docker compose build && docker compose up -d`; migrações (lista append-only em `backend/gs/db.py`, versão em `PRAGMA user_version`, cada uma atômica) rodam no start do `app`, com backup automático antes.
 
 ---
 
@@ -330,7 +329,7 @@ Toda fase: branch → lint (ruff, eslint) → type check (mypy/pyright, tsc) →
 | **P5 Automação** | Ajustes de limiares, reprocessamento em lote, ajuste manual de offset, upload pelo navegador, histórico | Reprocessar não apaga timeline válida anterior; fila sobrevive a `docker compose restart` |
 | **P6 Estabilização** | Hardening, backup/restore, docs de instalação/atualização, release com versões fixadas | Restore de backup reproduz biblioteca e playlists; teste de upgrade de versão N-1 → N passa |
 
-Conjunto de teste: ~20 faixas com licença livre (Free Music Archive / Jamendo, licenças CC verificadas por faixa) cobrindo introdução longa, refrões repetidos, mudança de BPM, ao vivo, pausas, vários acordes por linha, tags incompletas, letra sem timestamp, tonalidade divergente. Gabarito (LRC + acordes) anotado manualmente uma vez.
+Conjunto de teste (P0-5): não existe base livre de músicas completas com gabarito de acordes. Usamos **JamendoLyrics** (79 músicas CC em 4 idiomas, letra alinhada por palavra; licença por faixa) para letra/alinhamento e **GuitarSet** v1.1.0 (CC BY 4.0, trechos de ~30 s de violão com acordes anotados em JAMS) para acordes. Baixados das fontes oficiais por `backend/tools/corpus.py` para `testdata/` (fora do git e da imagem), removíveis com `remove`. Casos não cobertos (ao vivo, cifra em outro tom) ficam como lacuna conhecida.
 
 ---
 
