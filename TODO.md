@@ -4,11 +4,10 @@ Plano: [`docs/PLAN.md`](docs/PLAN.md). Cada item vira uma issue; critério de ac
 Plano aprovado em 2026-11-28 (início da implementação).
 
 ## P0 Fundação
-`[~]` = escrito, falta validar (CI sem remoto).
 - [x] P0-1 Estrutura do repo (`backend/`, `web/`, `docs/`), ruff, mypy, eslint, tsc (comandos rodam limpos)
 - [x] P0-2 Dockerfile multi-stage + `docker-compose.yml` + `.env.example` (`docker compose up -d` → `/healthz` 200)
 - [x] P0-3 SQLite WAL + migrações (`gs/db.py`, `PRAGMA user_version`) + tabelas da seção 5 (migração atômica e idempotente em teste; rollback = restaurar backup)
-- [~] P0-4 CI GitHub Actions: lint, types, testes, build da imagem (PR verde obrigatório)
+- [x] P0-4 CI GitHub Actions: lint, types, testes, build da imagem (PR verde obrigatório)
 - [ ] P0-5 Conjunto de teste CC com gabarito LRC + acordes (~20 faixas, licença registrada por faixa)
 - [ ] P0-6 Spike ACR: autochord, pyace, madmom, Chordino (relatório: acurácia, tempo, licença código+pesos)
 - [ ] P0-7 Spike alinhamento: Demucs + WhisperX vs stable-ts (relatório: erro médio de linha, tempo CPU)
