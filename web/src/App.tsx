@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { MusicFolders } from "./MusicFolders";
 
 type State = "loading" | "login" | "ready";
 
@@ -34,5 +35,10 @@ export function App() {
         {error && <p role="alert">{error}</p>}
       </form>
     );
-  return <h1>Guitar Studio</h1>;
+  return (
+    <main>
+      <h1>Guitar Studio</h1>
+      <MusicFolders />
+    </main>
+  );
 }

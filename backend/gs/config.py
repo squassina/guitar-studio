@@ -8,6 +8,7 @@ class Settings:
     token: str
     data_dir: Path
     web_dir: Path
+    host_dir: Path
 
     @property
     def db_path(self) -> Path:
@@ -22,4 +23,5 @@ class Settings:
             token=token,
             data_dir=Path(os.environ.get("GS_DATA_DIR", "/data")),
             web_dir=Path(os.environ.get("GS_WEB_DIR", "/app/web")),
+            host_dir=Path(os.environ.get("GS_HOST_DIR", "/host")),
         )

@@ -5,3 +5,4 @@
 **/.*_cache
 web/node_modules
 web/dist
+testdata

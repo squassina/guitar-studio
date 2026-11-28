@@ -15,7 +15,7 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run mypy gs tests
+      - run: uv run mypy gs tools tests
       - run: uv run pytest -q
 
   web:

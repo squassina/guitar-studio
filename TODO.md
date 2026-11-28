@@ -8,19 +8,20 @@ Plano aprovado em 2026-11-28 (início da implementação).
 - [x] P0-2 Dockerfile multi-stage + `docker-compose.yml` + `.env.example` (`docker compose up -d` → `/healthz` 200)
 - [x] P0-3 SQLite WAL + migrações (`gs/db.py`, `PRAGMA user_version`) + tabelas da seção 5 (migração atômica e idempotente em teste; rollback = restaurar backup)
 - [x] P0-4 CI GitHub Actions: lint, types, testes, build da imagem (PR verde obrigatório)
-- [ ] P0-5 Conjunto de teste CC com gabarito LRC + acordes (~20 faixas, licença registrada por faixa)
+- [x] P0-5 Corpus de teste: JamendoLyrics (79 músicas, letra alinhada por palavra) + GuitarSet (trechos `comp`, acordes) via `backend/tools/corpus.py` (fetch/remove/status; licença por faixa em `testdata/manifest.json`)
 - [ ] P0-6 Spike ACR: autochord, pyace, madmom, Chordino (relatório: acurácia, tempo, licença código+pesos)
 - [ ] P0-7 Spike alinhamento: Demucs + WhisperX vs stable-ts (relatório: erro médio de linha, tempo CPU)
 - [x] P0-8 Token simples de acesso (`GS_TOKEN`) em todas as rotas exceto `/healthz` (requisição sem token → 401)
 
 ## P1 Biblioteca e player
-- [ ] P1-1 Varredura de `/music` com hash e detecção de alterados (500 arquivos sem duplicata)
+- [ ] P1-1 Varredura das pastas escolhidas na interface (`setting.music_folders`, sob `/host`) com hash e detecção de alterados (500 arquivos sem duplicata)
 - [ ] P1-2 Tags via mutagen + duração via ffprobe; validação de tipo por conteúdo, não extensão
 - [ ] P1-3 Streaming com HTTP Range, só para paths registrados (path traversal → 404)
 - [ ] P1-4 Player: play/pause, seek, volume, anterior/próxima, contínuo, shuffle, atalhos
 - [ ] P1-5 Velocidade com `preservesPitch` (0,5x–1,5x)
 - [ ] P1-6 Playlists CRUD + ordenação + favoritos (persistem após restart)
 - [ ] P1-7 Biblioteca: busca, filtro por artista/álbum, colunas de status
+- [ ] P1-8 Faixas demo: subconjunto CC BY/BY-SA do JamendoLyrics baixado na 1ª inicialização (opt-out por env), marcadas `demo` na biblioteca, removíveis pela UI individualmente ou todas (arquivo apagado do volume; não volta a ser baixado)
 
 ## P2 Descoberta
 - [ ] P2-1 Fila de jobs SQLite: claim atômico, prioridade, retentativa, timeout, heartbeat, recuperação

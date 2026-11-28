@@ -6,7 +6,9 @@ services:
     environment:
       GS_TOKEN: ${GS_TOKEN:?defina GS_TOKEN no .env}
     volumes:
-      - ${MUSIC_DIR:?defina MUSIC_DIR no .env}:/music:ro
+      # Somente leitura. As pastas de música são escolhidas na interface.
+      # Para restringir o que o container enxerga, defina MUSIC_ROOT no .env.
+      - ${MUSIC_ROOT:-${HOME}}:/host:ro
       - gs-data:/data
     restart: unless-stopped
 
