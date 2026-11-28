@@ -9,7 +9,7 @@ Plano aprovado em 2026-11-28 (início da implementação).
 - [x] P0-3 SQLite WAL + migrações (`gs/db.py`, `PRAGMA user_version`) + tabelas da seção 5 (migração atômica e idempotente em teste; rollback = restaurar backup)
 - [x] P0-4 CI GitHub Actions: lint, types, testes, build da imagem (PR verde obrigatório)
 - [x] P0-5 Corpus de teste: JamendoLyrics (79 músicas, letra alinhada por palavra) + GuitarSet (trechos `comp`, acordes) via `backend/tools/corpus.py` (fetch/remove/status; licença por faixa em `testdata/manifest.json`)
-- [ ] P0-6 Spike ACR: autochord, pyace, madmom, Chordino (relatório: acurácia, tempo, licença código+pesos)
+- [x] P0-6 Spike ACR → **Chordino** (majmin 0,740, ~6 s CPU por música). Relatório: `docs/spikes/P0-6-chords.md`
 - [ ] P0-7 Spike alinhamento: Demucs + WhisperX vs stable-ts (relatório: erro médio de linha, tempo CPU)
 - [x] P0-8 Senha criada no primeiro acesso (scrypt, em `setting`), sessão por cookie httponly; `/api/*` exige sessão exceto `/api/auth*` (sem sessão → 401). Reset: `docker compose exec app python -m gs.cli reset-password`
 - [x] P0-9 Instalação sem `.env`: `docker compose up -d` → criar senha → "Usar ~/Músicas" (sugestão por XDG_MUSIC_DIR e nomes comuns)
@@ -36,7 +36,7 @@ Plano aprovado em 2026-11-28 (início da implementação).
 - [ ] P3-1 Parser/validador LRC
 - [ ] P3-2 Preparação de áudio (WAV 16 kHz, beats) com cache por hash
 - [ ] P3-3 Demucs vocals + forced alignment (ferramenta escolhida no P0-7)
-- [ ] P3-4 Detecção de acordes + suavização + snap a batidas (ferramenta do P0-6)
+- [ ] P3-4 Detecção de acordes com Chordino (plugin NNLS-Chroma compilado do fonte na imagem; host `vamp`) + normalização Harte + snap a batidas; trechos de baixa confiança → `needs_review`
 - [ ] P3-5 Quality gate e `needs_review` (métricas da seção 7.4)
 - [ ] P3-6 Tela de estudo: linha atual, acorde atual/próximo, auto-scroll suave desligável
 - [ ] P3-7 E2E: após seek/pause/resume/0,5x a linha ativa bate com `currentTime`

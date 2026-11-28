@@ -14,7 +14,7 @@ Formato: Contexto / Decisão / Consequências. Status: **Proposto** até aprova�
 
 ## ADR-0003 — Acordes por detecção local (antecipa P99.1)
 **Contexto.** Nenhuma fonte de cifras com API ou licença pública foi encontrada.
-**Decisão.** No MVP, os acordes vêm de ChordPro importado ou de detecção a partir do áudio, com ferramenta escolhida no spike P0-6.
+**Decisão.** No MVP, os acordes vêm de ChordPro importado ou de detecção a partir do áudio com **Chordino** (escolhido no spike P0-6, `docs/spikes/P0-6-chords.md`).
 **Consequências.** Acordes já vêm com timestamps. A acurácia é limitada e a UI marca o resultado como "detectado". A sincronização de cifras externas deixa de ser necessária.
 
 ## ADR-0004 — Letras via LRCLIB, cache somente local
