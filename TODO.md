@@ -11,7 +11,8 @@ Plano aprovado em 2026-11-28 (início da implementação).
 - [x] P0-5 Corpus de teste: JamendoLyrics (79 músicas, letra alinhada por palavra) + GuitarSet (trechos `comp`, acordes) via `backend/tools/corpus.py` (fetch/remove/status; licença por faixa em `testdata/manifest.json`)
 - [ ] P0-6 Spike ACR: autochord, pyace, madmom, Chordino (relatório: acurácia, tempo, licença código+pesos)
 - [ ] P0-7 Spike alinhamento: Demucs + WhisperX vs stable-ts (relatório: erro médio de linha, tempo CPU)
-- [x] P0-8 Token simples de acesso (`GS_TOKEN`) em todas as rotas exceto `/healthz` (requisição sem token → 401)
+- [x] P0-8 Senha criada no primeiro acesso (scrypt, em `setting`), sessão por cookie httponly; `/api/*` exige sessão exceto `/api/auth*` (sem sessão → 401). Reset: `docker compose exec app python -m gs.cli reset-password`
+- [x] P0-9 Instalação sem `.env`: `docker compose up -d` → criar senha → "Usar ~/Músicas" (sugestão por XDG_MUSIC_DIR e nomes comuns)
 
 ## P1 Biblioteca e player
 - [ ] P1-1 Varredura das pastas escolhidas na interface (`setting.music_folders`, sob `/host`) com hash e detecção de alterados (500 arquivos sem duplicata)

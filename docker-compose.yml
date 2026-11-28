@@ -3,11 +3,9 @@ services:
     image: guitar-studio:${GS_VERSION:-local}
     build: .
     ports: ["${GS_PORT:-8080}:8080"]
-    environment:
-      GS_TOKEN: ${GS_TOKEN:?defina GS_TOKEN no .env}
     volumes:
       # Somente leitura. As pastas de música são escolhidas na interface.
-      # Para restringir o que o container enxerga, defina MUSIC_ROOT no .env.
+      # Para restringir o que o container enxerga, defina MUSIC_ROOT (ex.: num .env).
       - ${MUSIC_ROOT:-${HOME}}:/host:ro
       - gs-data:/data
     restart: unless-stopped

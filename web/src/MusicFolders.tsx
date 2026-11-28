@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 type Listing = { path: string; dirs: string[] };
+type Folders = { folders: string[]; suggested: string[] };
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init);
@@ -13,11 +14,15 @@ const parent = (path: string) => path.split("/").slice(0, -1).join("/");
 
 export function MusicFolders() {
   const [folders, setFolders] = useState<string[]>([]);
+  const [suggested, setSuggested] = useState<string[]>([]);
   const [listing, setListing] = useState<Listing | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api<{ folders: string[] }>("/api/settings/music-folders").then((r) => setFolders(r.folders));
+    api<Folders>("/api/settings/music-folders").then((r) => {
+      setFolders(r.folders);
+      setSuggested(r.suggested);
+    });
     api<Listing>("/api/fs").then(setListing);
   }, []);
 
@@ -29,19 +34,33 @@ export function MusicFolders() {
   }
 
   async function save(next: string[]) {
-    const r = await api<{ folders: string[] }>("/api/settings/music-folders", {
+    const r = await api<Folders>("/api/settings/music-folders", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ folders: next }),
     });
     setFolders(r.folders);
+    setSuggested(r.suggested);
   }
 
   return (
     <section>
       <h2>Pastas de música</h2>
       {folders.length === 0 ? (
-        <p>Nenhuma pasta escolhida. Navegue abaixo e adicione a pasta onde ficam suas músicas.</p>
+        <>
+          {suggested.map((s) => (
+            <p key={s}>
+              <button type="button" onClick={() => save([s])}>
+                Usar ~/{s}
+              </button>
+            </p>
+          ))}
+          <p>
+            {suggested.length
+              ? "Ou escolha outra pasta abaixo."
+              : "Navegue abaixo e adicione a pasta onde ficam suas músicas."}
+          </p>
+        </>
       ) : (
         <ul>
           {folders.map((f) => (

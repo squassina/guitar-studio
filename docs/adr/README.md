@@ -26,3 +26,8 @@ Formato: Contexto / Decisão / Consequências. Status: **Proposto** até aprova�
 **Contexto.** Quando o LRC não existe, só há o texto. Alinhar sobre a mixagem completa é pouco confiável.
 **Decisão.** Isolar a voz com Demucs e alinhar com WhisperX ou stable-ts (decisão no spike P0-7). Abaixo do limiar, a letra aparece sem sincronização e marcada `needs_review`.
 **Consequências.** Alto custo de CPU, mitigado por cache e prioridade. A "Camada 3" (alinhamento só estrutural) fica fora do MVP.
+
+## ADR-0006 — Senha no primeiro acesso, sem `.env`
+**Contexto.** O objetivo é a instalação mais simples possível: `docker compose up -d` e abrir o navegador. Um token em `.env` era um passo manual a mais.
+**Decisão.** Na primeira visita, o usuário cria uma senha. Ela é guardada com hash scrypt na tabela `setting`, e a sessão usa um cookie httponly derivado de um segredo aleatório. O reset é feito com `python -m gs.cli reset-password` dentro do container e invalida todas as sessões.
+**Consequências.** Nenhuma configuração obrigatória. Na rede local, quem abrir o app primeiro define a senha, o mesmo modelo de apps self-hosted como o Jellyfin. Não há limite de tentativas de login; o custo do scrypt torna a força bruta lenta, mas não a impede.

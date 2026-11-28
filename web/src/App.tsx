@@ -1,44 +1,73 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { MusicFolders } from "./MusicFolders";
 
-type State = "loading" | "login" | "ready";
+type State = "loading" | "setup" | "login" | "ready";
 
 export function App() {
   const [state, setState] = useState<State>("loading");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/api/session").then((r) => setState(r.ok ? "ready" : "login"));
+    fetch("/api/auth")
+      .then((r) => r.json())
+      .then((s: { configured: boolean; authenticated: boolean }) =>
+        setState(s.authenticated ? "ready" : s.configured ? "login" : "setup"),
+      );
   }, []);
 
-  async function login(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const token = new FormData(event.currentTarget).get("token");
-    const r = await fetch("/api/login", {
+    const form = new FormData(event.currentTarget);
+    const password = form.get("password");
+    if (state === "setup" && password !== form.get("confirm")) {
+      setError("As senhas não conferem.");
+      return;
+    }
+    const r = await fetch(state === "setup" ? "/api/auth/setup" : "/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ password }),
     });
     if (r.ok) setState("ready");
-    else setError("Token inválido.");
+    else if (r.status === 409) setState("login");
+    else setError(state === "setup" ? "Use pelo menos 8 caracteres." : "Senha incorreta.");
   }
 
   if (state === "loading") return <p>Carregando…</p>;
-  if (state === "login")
+  if (state === "ready")
     return (
-      <form onSubmit={login}>
+      <main>
         <h1>Guitar Studio</h1>
-        <label>
-          Token de acesso <input name="token" type="password" required autoFocus />
-        </label>
-        <button type="submit">Entrar</button>
-        {error && <p role="alert">{error}</p>}
-      </form>
+        <MusicFolders />
+      </main>
     );
+
+  const setup = state === "setup";
   return (
     <main>
       <h1>Guitar Studio</h1>
-      <MusicFolders />
+      <form onSubmit={submit}>
+        {setup && <p>Primeiro acesso: crie a senha que protegerá o Guitar Studio na sua rede.</p>}
+        <label>
+          Senha{" "}
+          <input
+            name="password"
+            type="password"
+            minLength={8}
+            required
+            autoFocus
+            autoComplete={setup ? "new-password" : "current-password"}
+          />
+        </label>
+        {setup && (
+          <label>
+            Confirme a senha{" "}
+            <input name="confirm" type="password" minLength={8} required autoComplete="new-password" />
+          </label>
+        )}
+        <button type="submit">{setup ? "Criar senha" : "Entrar"}</button>
+        {error && <p role="alert">{error}</p>}
+      </form>
     </main>
   );
 }

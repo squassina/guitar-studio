@@ -47,7 +47,7 @@ acompanhando o áudio, sem cadastro manual na situação normal.
 - Playlists e favoritos. Status por música: identificação / letra / acordes / sync.
 - Fila em background com prioridade, retentativa e reprocessamento individual.
 
-**Fora do escopo MVP.** Multiusuário, autenticação além de token simples, sync por
+**Fora do escopo MVP.** Multiusuário, autenticação além de senha única, sync por
 palavra, stems na UI, modo professor, compartilhamento, upload pelo navegador,
 histórico de prática.
 
@@ -128,7 +128,6 @@ services:
     command: ["gs", "serve"]
     ports: ["${GS_PORT:-8080}:8080"]
     environment: &env
-      GS_TOKEN: ${GS_TOKEN:?defina GS_TOKEN no .env}
       GS_ACOUSTID_KEY: ${GS_ACOUSTID_KEY:-}
       GS_WORKERS: ${GS_WORKERS:-1}
     volumes: &vols
